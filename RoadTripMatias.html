@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Road Trip de Amor - Matias & Valeria 💕</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0a1628;
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#app {
+  width: 430px;
+  max-width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+canvas { display: block; border-radius: 16px; max-width: 100%; }
+#ui-panel {
+  width: 100%;
+  max-width: 400px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.hud-item { color: #c8d8f0; font-size: 0.82rem; }
+.hud-item span { color: #fff; font-weight: 600; font-size: 0.95rem; }
+#screen-start, #screen-end {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  text-align: center;
+}
+#screen-start { display: flex; }
+#screen-game { display: none; width: 100%; align-items: center; flex-direction: column; }
+.title { font-size: 2rem; font-weight: 700; color: #ff9a5c; margin-bottom: 4px; }
+.subtitle { font-size: 0.95rem; color: #7eb8e8; margin-bottom: 1.5rem; }
+.intro-text { color: #a0c0e8; font-size: 0.9rem; line-height: 1.7; max-width: 310px; margin-bottom: 1.5rem; }
+.btn {
+  background: linear-gradient(135deg, #e8642a, #c23a0e);
+  color: white;
+  border: none;
+  padding: 0.8rem 2.2rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(232,100,42,0.4);
+  transition: transform 0.15s;
+  margin: 4px;
+}
+.btn:hover { transform: scale(1.05); }
+.btn.secondary { background: linear-gradient(135deg,#2e6da4,#1a4a7a); box-shadow: 0 4px 18px rgba(46,109,164,0.4); }
+.end-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 18px;
+  padding: 1.4rem 1.6rem;
+  max-width: 320px;
+  margin: 1rem 0;
+  color: #d0e8ff;
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+.end-card strong { color: #ffb87a; }
+.animal-badge {
+  display: inline-block;
+  background: rgba(255,200,100,0.12);
+  border: 1px solid rgba(255,200,100,0.2);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 0.78rem;
+  color: #ffd080;
+  margin: 3px;
+}
+.maqui-badge {
+  display: inline-block;
+  background: rgba(255,150,200,0.15);
+  border: 1px solid rgba(255,150,200,0.3);
+  border-radius: 20px;
+  padding: 3px 14px;
+  font-size: 0.82rem;
+  color: #ffb8d8;
+  margin: 4px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="screen-start">
+  <div style="font-size:3.2rem;margin-bottom:0.4rem;">🚗</div>
+  <div class="title">Road Trip de Amor</div>
+  <div class="subtitle">Matias & Valeria ✨</div>
+  <p class="intro-text">
+    Matias maneja por un hermoso paisaje para llegar a Valeria.<br>
+    Rescata a los animales del camino, esquiva las piedras,<br>
+    y lo más importante... <span style="color:#ffb8d8;font-weight:600;">¡encuentra a Maqui! 🐱</span><br>
+    <span style="color:#7eb8e8;font-size:0.82rem;">Maqui tiene solo 2 semanas y necesita llegar a casa.</span>
+  </p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:1rem;">
+    <div style="color:#a0c0e0;font-size:0.78rem;">← → o desliza para mover</div>
+    <div style="color:#a0c0e0;font-size:0.78rem;">Recoge: 🐦 🦊 🐢 🦋 🐱</div>
+    <div style="color:#a0c0e0;font-size:0.78rem;">Evita: 🪨</div>
+  </div>
+  <button class="btn" onclick="startGame()">¡Arrancar! 🚗</button>
+</div>
+
+<div id="screen-game">
+  <canvas id="c" width="400" height="500"></canvas>
+  <div id="ui-panel">
+    <div class="hud-row">
+      <div class="hud-item">Vidas <span id="h-lives">❤️❤️❤️</span></div>
+      <div class="hud-item">Km <span id="h-dist">0</span></div>
+      <div class="hud-item">Animales <span id="h-animals">0/4</span></div>
+    </div>
+    <div class="hud-row" id="maqui-hud" style="justify-content:center;background:rgba(255,150,200,0.07);border-color:rgba(255,150,200,0.15);">
+      <div class="hud-item" style="color:#ffb8d8;">🐱 Maqui: <span id="h-maqui" style="color:#ffb8d8;">esperando...</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-end">
+  <div id="end-icon" style="font-size:3rem;margin-bottom:0.5rem;">🏁</div>
+  <div class="title" id="end-title">¡Llegaste!</div>
+  <div style="color:#7eb8e8;font-size:0.88rem;margin-bottom:0.5rem;" id="end-sub"></div>
+  <div id="animals-found-list" style="margin:6px 0;"></div>
+  <div class="end-card" id="end-msg"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="startGame()">Jugar de nuevo 🔁</button>
+    <button class="btn secondary" onclick="showStart()">Inicio</button>
+  </div>
+</div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+let state, raf;
+
+const LANE_W = 80;
+const LANES = [W/2 - LANE_W*1.5, W/2 - LANE_W*0.5, W/2 + LANE_W*0.5];
+const CAR_W = 44, CAR_H = 72;
+
+const ANIMAL_TYPES = [
+  { emoji: '🐦', name: 'Pajarito', color: '#74c0fc' },
+  { emoji: '🦊', name: 'Zorro', color: '#ffa94d' },
+  { emoji: '🐢', name: 'Tortuga', color: '#69db7c' },
+  { emoji: '🦋', name: 'Mariposa', color: '#da77f2' }
+];
+
+const MESSAGES = [
+  { animals: 0, maqui: false, icon: '💨', title: '¡Sigue intentando!', msg: `El camino fue difícil, <strong>Matias</strong>. Vuelve a intentarlo, <strong>Valeria</strong> y <strong>Maqui</strong> te esperan en casa 🏠` },
+  { animals: 0, maqui: true, icon: '🐱', title: '¡Encontraste a Maqui!', msg: `¡Lo más importante es que <strong>Maqui</strong> llegó a casa! Con solo 2 semanas de vida, ya sabe que está en el lugar correcto junto a <strong>Valeria</strong> 🐾💕` },
+  { animals: 2, maqui: false, icon: '🌿', title: '¡Buen viaje!', msg: `Rescataste algunos amigos del camino. <strong>Valeria</strong> cuida voces con su fonoaudiología, y <strong>Matias</strong> cuida de cada ser que se cruza 🌱` },
+  { animals: 2, maqui: true, icon: '🌸', title: '¡Gran viaje!', msg: `<strong>Maqui</strong> llegó a casa y trajo amigos. <strong>Valeria</strong>, igual que cuidas a tus pacientes con paciencia y amor, él cuida de cada animalito del camino 🐾🌿` },
+  { animals: 4, maqui: false, icon: '🌄', title: '¡Casi perfecto!', msg: `Rescataste todos los animales del paisaje. <strong>Valeria</strong>, tu voz es la favorita de <strong>Matias</strong> — y eso, ninguna fonoaudióloga se lo enseñó 🎵💛` },
+  { animals: 4, maqui: true, icon: '💖', title: '¡Viaje perfecto!', msg: `<strong>Matias</strong> llegó con todos: el pajarito, el zorro, la tortuga, la mariposa... y sobre todo con <strong>Maqui</strong>, la gatita de 2 semanas que ya se robó todos los corazones.<br><br><strong>Valeria</strong>, tú cuidas voces todos los días. Él quiere cuidar tu voz, tu sonrisa y cada momento a tu lado — como ese paisaje que tanto te gusta, siempre hermoso 🌄❤️` }
+];
+
+function getEndMessage(animalsCount, maquiFound) {
+  if (animalsCount >= 4 && maquiFound) return MESSAGES[5];
+  if (animalsCount >= 4 && !maquiFound) return MESSAGES[4];
+  if (maquiFound && animalsCount >= 2) return MESSAGES[3];
+  if (maquiFound && animalsCount < 2) return MESSAGES[1];
+  if (animalsCount >= 2) return MESSAGES[2];
+  return MESSAGES[0];
+}
+
+function showStart() {
+  cancelAnimationFrame(raf);
+  document.getElementById('screen-start').style.display = 'flex';
+  document.getElementById('screen-game').style.display = 'none';
+  document.getElementById('screen-end').style.display = 'none';
+}
+
+function startGame() {
+  state = {
+    carLane: 1, carY: H - 110,
+    carTargetX: LANES[1], carX: LANES[1],
+    lives: 3, dist: 0, speed: 3,
+    items: [], animalsFound: [],
+    maquiFound: false, maquiSpawned: false,
+    maquiAppearDist: 500 + Math.floor(Math.random() * 400),
+    spawnTimer: 0, spawnInterval: 90,
+    bgOffset: 0,
+    treesLeft: genTrees(), treesRight: genTrees(true),
+    mountains: genMountains(),
+    done: false,
+    hitFlash: 0, collectFlash: 0, collectColor: '#fff',
+    floats: []
+  };
+  document.getElementById('screen-start').style.display = 'none';
+  document.getElementById('screen-end').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'flex';
+  document.getElementById('h-maqui').textContent = 'en algún lugar...';
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(loop);
+}
+
+function genTrees(right = false) {
+  const trees = [];
+  for (let i = 0; i < 14; i++) {
+    trees.push({
+      x: right ? W - 10 - Math.random()*55 : 10 + Math.random()*55,
+      y: i * 55 - 100,
+      size: 16 + Math.random()*14,
+      dark: Math.random() > 0.5
+    });
+  }
+  return trees;
+}
+
+function genMountains() {
+  const m = [];
+  for (let i = 0; i < 6; i++) {
+    m.push({ x: i * 120 - 60, h: 80 + Math.random()*60, w: 130 + Math.random()*50 });
+  }
+  return m;
+}
+
+function loop() {
+  if (!state || state.done) return;
+  update(); draw();
+  raf = requestAnimationFrame(loop);
+}
+
+function update() {
+  const s = state;
+  s.dist++;
+  s.bgOffset = (s.bgOffset + s.speed * 0.5) % H;
+  s.carX += (s.carTargetX - s.carX) * 0.18;
+
+  if (!s.maquiSpawned && s.dist >= s.maquiAppearDist) {
+    s.maquiSpawned = true;
+    const lane = Math.floor(Math.random() * 3);
+    s.items.push({ x: LANES[lane] + LANE_W/2 - 20, y: -30, type: 'maqui', emoji: '🐱' });
+    document.getElementById('h-maqui').textContent = '¡apareció!';
+  }
+
+  s.spawnTimer++;
+  if (s.spawnTimer >= s.spawnInterval) { s.spawnTimer = 0; spawnItem(); }
+
+  for (let i = s.items.length - 1; i >= 0; i--) {
+    const it = s.items[i];
+    it.y += it.type === 'maqui' ? s.speed * 0.75 : s.speed * 1.1;
+    if (it.y > H + 60) {
+      if (it.type === 'maqui') document.getElementById('h-maqui').textContent = 'se fue... 😢';
+      s.items.splice(i, 1); continue;
+    }
+    const dx = Math.abs(it.x - (s.carX + CAR_W/2));
+    const dy = Math.abs(it.y - (s.carY + CAR_H/2));
+    if (dx < 28 && dy < 30) {
+      s.items.splice(i, 1);
+      if (it.type === 'rock') {
+        s.lives--;
+        s.hitFlash = 12;
+        s.floats.push({ x: it.x, y: it.y, text: '-1 ❤️', alpha: 1, vy: -1.5, color: '#ff6b6b' });
+        if (s.lives <= 0) { endGame(false); return; }
+      } else if (it.type === 'maqui') {
+        s.maquiFound = true;
+        s.collectFlash = 18; s.collectColor = '#ffb8d8';
+        s.floats.push({ x: it.x, y: it.y, text: '🐱 ¡Maqui!', alpha: 1, vy: -2, color: '#ffb8d8' });
+        document.getElementById('h-maqui').textContent = '¡rescatada! 🐾';
+      } else {
+        const ai = ANIMAL_TYPES.findIndex(a => a.emoji === it.emoji);
+        if (ai >= 0 && !s.animalsFound.includes(ai)) {
+          s.animalsFound.push(ai);
+          s.collectFlash = 10; s.collectColor = ANIMAL_TYPES[ai].color;
+          s.floats.push({ x: it.x, y: it.y, text: it.emoji + ' +1', alpha: 1, vy: -1.5, color: ANIMAL_TYPES[ai].color });
+        }
+      }
+      updateHUD();
+    }
+  }
+
+  for (const tr of [...s.treesLeft, ...s.treesRight]) {
+    tr.y += s.speed * 0.8;
+    if (tr.y > H + 50) tr.y -= (H + 150);
+  }
+
+  for (const f of s.floats) { f.y += f.vy; f.alpha -= 0.025; }
+  s.floats = s.floats.filter(f => f.alpha > 0);
+  if (s.hitFlash > 0) s.hitFlash--;
+  if (s.collectFlash > 0) s.collectFlash--;
+
+  s.speed = 3 + Math.min(s.dist / 800, 3);
+  s.spawnInterval = Math.max(45, 90 - Math.floor(s.dist / 200) * 5);
+  if (s.dist >= 1400) { endGame(true); return; }
+  updateHUD();
+}
+
+function spawnItem() {
+  const s = state;
+  const lane = Math.floor(Math.random() * 3);
+  const x = LANES[lane] + LANE_W/2 - 20;
+  const unfound = ANIMAL_TYPES.filter((_, i) => !s.animalsFound.includes(i));
+  const spawnAnimal = unfound.length > 0 && Math.random() < 0.42;
+  if (spawnAnimal) {
+    const a = unfound[Math.floor(Math.random() * unfound.length)];
+    s.items.push({ x, y: -30, type: 'animal', emoji: a.emoji });
+  } else {
+    s.items.push({ x, y: -30, type: 'rock', emoji: '🪨' });
+  }
+}
+
+function updateHUD() {
+  const s = state;
+  document.getElementById('h-lives').textContent = '❤️'.repeat(s.lives) + '🖤'.repeat(3 - s.lives);
+  document.getElementById('h-dist').textContent = Math.round(s.dist * 0.1);
+  document.getElementById('h-animals').textContent = s.animalsFound.length + '/4';
+}
+
+function draw() {
+  const s = state;
+  ctx.fillStyle = '#6fa8d4';
+  ctx.fillRect(0, 0, W, H * 0.45);
+
+  for (const m of s.mountains) {
+    ctx.fillStyle = '#4a7a9b';
+    ctx.beginPath();
+    ctx.moveTo(m.x, H * 0.45); ctx.lineTo(m.x + m.w/2, H * 0.45 - m.h); ctx.lineTo(m.x + m.w, H * 0.45);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath();
+    ctx.moveTo(m.x + m.w/2 - 14, H * 0.45 - m.h + 18);
+    ctx.lineTo(m.x + m.w/2, H * 0.45 - m.h);
+    ctx.lineTo(m.x + m.w/2 + 14, H * 0.45 - m.h + 18);
+    ctx.fill();
+  }
+
+  const gy = ctx.createLinearGradient(0, H * 0.42, 0, H);
+  gy.addColorStop(0, '#5a9e5a'); gy.addColorStop(0.15, '#4a8c4a'); gy.addColorStop(1, '#2a5c2a');
+  ctx.fillStyle = gy; ctx.fillRect(0, H * 0.42, W, H);
+
+  const roadL = W/2 - LANE_W*1.5, roadR = W/2 + LANE_W*1.5;
+  ctx.fillStyle = '#555'; ctx.fillRect(roadL, 0, roadR - roadL, H);
+  ctx.fillStyle = '#606060'; ctx.fillRect(roadL + 2, 0, roadR - roadL - 4, H);
+
+  const dashes = 20, gap = 16, cycle = dashes + gap;
+  ctx.strokeStyle = '#ffdd55'; ctx.lineWidth = 2;
+  ctx.setLineDash([dashes, gap]);
+  for (let lane = 1; lane <= 2; lane++) {
+    const lx = roadL + lane * LANE_W;
+    ctx.lineDashOffset = -((s.bgOffset * 1.3) % cycle);
+    ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, H); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(roadL + 2, 0); ctx.lineTo(roadL + 2, H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(roadR - 2, 0); ctx.lineTo(roadR - 2, H); ctx.stroke();
+
+  for (const tr of s.treesLeft) drawTree(tr.x, tr.y, tr.size, tr.dark);
+  for (const tr of s.treesRight) drawTree(tr.x, tr.y, tr.size, tr.dark);
+
+  for (const it of s.items) {
+    if (it.type === 'maqui') {
+      const pulse = 1 + Math.sin(Date.now() / 200) * 0.08;
+      ctx.save(); ctx.translate(it.x + 20, it.y); ctx.scale(pulse, pulse);
+      ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🐱', 0, 0); ctx.restore();
+      ctx.font = 'bold 10px Segoe UI'; ctx.fillStyle = '#ffb8d8';
+      ctx.textAlign = 'center'; ctx.fillText('Maqui', it.x + 20, it.y + 22);
+    } else {
+      ctx.font = '28px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(it.emoji, it.x + 20, it.y);
+    }
+  }
+
+  if (s.hitFlash > 0) { ctx.fillStyle = `rgba(255,0,0,${s.hitFlash / 20})`; ctx.fillRect(0, 0, W, H); }
+  if (s.collectFlash > 0) {
+    const alpha = Math.round((s.collectFlash / 18) * 45).toString(16).padStart(2,'0');
+    ctx.fillStyle = s.collectColor + alpha; ctx.fillRect(0, 0, W, H);
+  }
+
+  drawCar(s.carX, s.carY, s.maquiFound);
+  if (s.maquiFound) { ctx.font = '13px serif'; ctx.textAlign = 'center'; ctx.fillText('🐱', s.carX + CAR_W/2, s.carY + 8); }
+
+  for (const f of s.floats) {
+    ctx.globalAlpha = f.alpha; ctx.font = 'bold 14px Segoe UI';
+    ctx.fillStyle = f.color; ctx.textAlign = 'center';
+    ctx.fillText(f.text, f.x + 20, f.y); ctx.globalAlpha = 1;
+  }
+
+  const prog = Math.min(s.dist / 1400, 1);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(10, 10, 120, 10);
+  ctx.fillStyle = '#ff9a5c'; ctx.fillRect(10, 10, 120 * prog, 10);
+  ctx.font = '10px Segoe UI'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+  ctx.fillText('Meta: Valeria 💕', 12, 32);
+
+  if (!s.maquiFound && s.maquiSpawned) {
+    ctx.font = 'bold 11px Segoe UI'; ctx.fillStyle = '#ffb8d8';
+    ctx.textAlign = 'center'; ctx.fillText('¡Maqui está en la ruta! 🐱', W/2, H - 12);
+  }
+}
+
+function drawTree(x, y, size, dark) {
+  ctx.fillStyle = dark ? '#2d6e2d' : '#3d8c3d';
+  ctx.beginPath(); ctx.moveTo(x, y - size); ctx.lineTo(x - size*0.7, y + size*0.4); ctx.lineTo(x + size*0.7, y + size*0.4); ctx.fill();
+  ctx.fillStyle = dark ? '#1e4d1e' : '#2d6e2d';
+  ctx.beginPath(); ctx.moveTo(x, y - size*1.4); ctx.lineTo(x - size*0.55, y - size*0.2); ctx.lineTo(x + size*0.55, y - size*0.2); ctx.fill();
+  ctx.fillStyle = '#6b4c2a'; ctx.fillRect(x - 3, y + size*0.4, 6, size*0.5);
+}
+
+function drawCar(x, y, hasMaqui) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#e8642a';
+  ctx.beginPath(); ctx.roundRect(4, 12, CAR_W - 8, CAR_H - 18, 6); ctx.fill();
+  ctx.fillStyle = '#c23a0e';
+  ctx.beginPath(); ctx.roundRect(8, 18, CAR_W - 16, 28, 5); ctx.fill();
+  ctx.fillStyle = 'rgba(160,220,255,0.7)';
+  ctx.beginPath(); ctx.roundRect(10, 20, CAR_W - 20, 12, 3); ctx.fill();
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath(); ctx.ellipse(8, 14, 5, 3, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(CAR_W - 8, 14, 5, 3, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ff4444';
+  ctx.fillRect(6, CAR_H - 12, 10, 4); ctx.fillRect(CAR_W - 16, CAR_H - 12, 10, 4);
+  ctx.fillStyle = '#222';
+  for (const [wx, wy] of [[3,20],[CAR_W-10,20],[3,CAR_H-26],[CAR_W-10,CAR_H-26]]) {
+    ctx.beginPath(); ctx.ellipse(wx+4, wy+5, 7, 5, 0, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function endGame(won) {
+  state.done = true;
+  cancelAnimationFrame(raf);
+  const foundCount = state.animalsFound.length;
+  const maquiFound = state.maquiFound;
+  const msgData = won ? getEndMessage(foundCount, maquiFound) : MESSAGES[0];
+
+  document.getElementById('screen-game').style.display = 'none';
+  document.getElementById('screen-end').style.display = 'flex';
+  document.getElementById('end-icon').textContent = won ? msgData.icon : '💨';
+  document.getElementById('end-title').textContent = won ? msgData.title : '¡Se acabó!';
+  document.getElementById('end-sub').textContent = won
+    ? `Recorriste ${Math.round(state.dist * 0.1)} km`
+    : `Perdiste todas las vidas en el km ${Math.round(state.dist * 0.1)}`;
+
+  let animalHTML = '';
+  if (maquiFound) animalHTML += `<span class="maqui-badge">🐱 Maqui rescatada</span>`;
+  if (state.animalsFound.length > 0) {
+    animalHTML += state.animalsFound.map(i => `<span class="animal-badge">${ANIMAL_TYPES[i].emoji} ${ANIMAL_TYPES[i].name}</span>`).join('');
+  }
+  if (!animalHTML) animalHTML = '<div style="color:#7090a0;font-size:0.8rem;margin:4px 0;">No rescataste animales esta vez</div>';
+  document.getElementById('animals-found-list').innerHTML = animalHTML;
+  document.getElementById('end-msg').innerHTML = msgData.msg;
+}
+
+document.addEventListener('keydown', e => {
+  if (!state || state.done) return;
+  if (e.key === 'ArrowLeft' && state.carLane > 0) { state.carLane--; state.carTargetX = LANES[state.carLane]; }
+  if (e.key === 'ArrowRight' && state.carLane < 2) { state.carLane++; state.carTargetX = LANES[state.carLane]; }
+});
+
+let tStartX = null;
+canvas.addEventListener('touchstart', e => { tStartX = e.touches[0].clientX; }, { passive: true });
+canvas.addEventListener('touchend', e => {
+  if (!state || state.done || tStartX === null) return;
+  const dx = e.changedTouches[0].clientX - tStartX;
+  if (Math.abs(dx) > 20) {
+    if (dx < 0 && state.carLane > 0) { state.carLane--; state.carTargetX = LANES[state.carLane]; }
+    if (dx > 0 && state.carLane < 2) { state.carLane++; state.carTargetX = LANES[state.carLane]; }
+  }
+  tStartX = null;
+}, { passive: true });
+</script>
+</body>
+</html>
