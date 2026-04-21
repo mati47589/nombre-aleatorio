@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Cuánto conoces a Matias? 💜</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:linear-gradient(135deg,#0d0d1a 0%,#1a0d2e 100%);min-height:100vh;font-family:'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;padding:1rem;}
+#app{width:440px;max-width:100%;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+.screen{display:none;flex-direction:column;align-items:center;text-align:center;padding:1.5rem 1rem;width:100%;}
+.screen.on{display:flex;}
+
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:1.5rem;width:100%;margin-bottom:1rem;}
+
+h1{font-size:2rem;font-weight:800;color:#e040fb;text-shadow:0 0 20px #e040fb66;margin-bottom:.3rem;}
+h2{font-size:1.1rem;color:#bb86fc;margin-bottom:1.2rem;}
+p{color:#ccc;font-size:.9rem;line-height:1.7;}
+
+.btn{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:none;padding:.75rem 1.8rem;border-radius:50px;font-size:1rem;font-weight:600;cursor:pointer;margin:.3rem;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 15px #7c3aed44;}
+.btn:hover{transform:scale(1.04);box-shadow:0 6px 22px #7c3aed77;}
+.btn.outline{background:transparent;border:2px solid #7c3aed;color:#bb86fc;}
+
+#progress-bar-wrap{width:100%;background:rgba(255,255,255,0.08);border-radius:99px;height:8px;margin-bottom:1.2rem;overflow:hidden;}
+#progress-bar{height:100%;background:linear-gradient(90deg,#7c3aed,#e040fb);border-radius:99px;transition:width .4s;}
+
+.q-number{font-size:.78rem;color:#888;margin-bottom:.4rem;letter-spacing:1px;text-transform:uppercase;}
+.q-text{font-size:1.05rem;color:#f0e6ff;font-weight:600;line-height:1.5;margin-bottom:1.2rem;}
+.options{display:flex;flex-direction:column;gap:.55rem;width:100%;}
+.opt{background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:.75rem 1rem;color:#ddd;font-size:.9rem;cursor:pointer;text-align:left;transition:all .15s;font-family:'Segoe UI',sans-serif;}
+.opt:hover{background:rgba(124,58,237,0.2);border-color:#7c3aed;color:#fff;}
+.opt.correct{background:rgba(5,150,105,0.25);border-color:#10b981;color:#6ee7b7;}
+.opt.wrong{background:rgba(220,38,38,0.2);border-color:#ef4444;color:#fca5a5;}
+.opt.reveal{background:rgba(5,150,105,0.15);border-color:#10b98166;color:#6ee7b7;}
+.opt:disabled,.opt[disabled]{cursor:default;pointer-events:none;}
+
+.feedback{margin-top:.9rem;padding:.75rem 1rem;border-radius:12px;font-size:.88rem;line-height:1.6;min-height:48px;}
+.feedback.ok{background:rgba(5,150,105,0.15);color:#6ee7b7;border:1px solid #10b98133;}
+.feedback.bad{background:rgba(220,38,38,0.1);color:#fca5a5;border:1px solid #ef444433;}
+
+.score-big{font-size:3.5rem;font-weight:800;color:#e040fb;text-shadow:0 0 30px #e040fb88;margin:.5rem 0;}
+.result-msg{font-size:1.05rem;color:#e0aaff;font-weight:600;margin-bottom:.5rem;}
+.result-sub{font-size:.85rem;color:#aaa;line-height:1.7;max-width:320px;margin:0 auto .5rem;}
+
+.stars{font-size:2rem;margin:.5rem 0;letter-spacing:4px;}
+.badge{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.75rem;font-weight:600;margin:3px;}
+.badge.purple{background:rgba(124,58,237,.25);color:#c4b5fd;border:1px solid #7c3aed44;}
+.badge.pink{background:rgba(236,72,153,.2);color:#f9a8d4;border:1px solid #ec489944;}
+.badge.green{background:rgba(5,150,105,.2);color:#6ee7b7;border:1px solid #10b98144;}
+.badge.red{background:rgba(220,38,38,.15);color:#fca5a5;border:1px solid #ef444433;}
+
+.fun-fact{background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);border-radius:14px;padding:1rem;margin:.6rem 0;font-size:.82rem;color:#c4b5fd;line-height:1.6;text-align:left;}
+.fun-fact span{color:#e040fb;font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- START -->
+<div class="screen on" id="s-start">
+  <div style="font-size:3rem;margin-bottom:.5rem;">🧠💜</div>
+  <h1>¿Cuánto conoces a Matias?</h1>
+  <h2>El quiz que él hizo personalmente</h2>
+  <div class="card">
+    <p>10 preguntas sobre Matias.<br>Algunas fáciles. Otras trampa.<br><span style="color:#e040fb;font-weight:600;">Ojo con las respuestas obvias 👀</span></p>
+  </div>
+  <p style="font-size:.78rem;color:#666;margin-bottom:1rem;">Hecho con amor (y algo de maldad)</p>
+  <button class="btn" onclick="startQuiz()">▶ Empezar quiz</button>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="s-quiz">
+  <div style="width:100%;margin-bottom:.5rem;">
+    <div id="progress-bar-wrap"><div id="progress-bar" style="width:0%"></div></div>
+    <div class="q-number" id="q-number">Pregunta 1 de 10</div>
+  </div>
+  <div class="card">
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+    <div class="feedback" id="q-feedback" style="display:none;"></div>
+  </div>
+  <button class="btn" id="btn-next" style="display:none;" onclick="nextQuestion()">Siguiente →</button>
+</div>
+
+<!-- END -->
+<div class="screen" id="s-end">
+  <div class="stars" id="end-stars"></div>
+  <h1 id="end-title"></h1>
+  <div class="score-big" id="end-score"></div>
+  <div class="result-msg" id="end-result"></div>
+  <div class="card" style="margin-bottom:.8rem;">
+    <p class="result-sub" id="end-sub"></p>
+  </div>
+  <div id="end-badges" style="margin-bottom:1rem;"></div>
+  <div class="fun-fact" id="end-funfact"></div>
+  <div style="margin-top:1rem;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" onclick="startQuiz()">🔁 Intentar de nuevo</button>
+    <button class="btn outline" onclick="showStart()">Inicio</button>
+  </div>
+</div>
+
+</div>
+<script>
+const QUESTIONS = [
+  {
+    q: "¿Cuál es la comida favorita de Matias?",
+    opts: ["Sushi","Asado","Pizza","Pasta"],
+    ans: 2,
+    ok: "🍕 ¡Correcto! Matias elegiría pizza sobre casi cualquier cosa. Casi.",
+    bad: "🍕 Era pizza. Clásico Matias, simple pero con clase."
+  },
+  {
+    q: "Matias se enoja... ¿cómo reacciona?",
+    opts: ["Grita y explota","Se queda callado","Llora de rabia","Manda audios de 10 minutos"],
+    ans: 1,
+    ok: "🤐 Exacto. Se cierra como una ostra. Hay que adivinar qué pasó.",
+    bad: "🤐 Se queda callado. Así que si alguna vez lo ves mudo... cuidado."
+  },
+  {
+    q: "¿Cuál es el mayor defecto gracioso de Matias?",
+    opts: ["Es muy terco","Es despistado","Habla mucho","Es impaciente"],
+    ans: 3,
+    ok: "⏳ ¡Sí! La paciencia de Matias dura aproximadamente 30 segundos.",
+    bad: "⏳ Es impaciente. Probablemente ya quería que terminaras esta pregunta."
+  },
+  {
+    q: "Matias y la puntualidad... ¿cómo es la relación?",
+    opts: ["Siempre tarde","Depende del humor","Llega puntual","Llega 2 horas antes"],
+    ans: 2,
+    ok: "✅ ¡Correcto! Matias llega puntual. Raro pero verdad.",
+    bad: "✅ Llega puntual. Sí, en serio. No todos los hombres son iguales 😄"
+  },
+  {
+    q: "¿Qué hace Matias en su tiempo libre?",
+    opts: ["Dormir todo el día","Gym, música, series y crear cosas","Salir a carretear","Cocinar recetas nuevas"],
+    ans: 1,
+    ok: "💪 ¡Exacto! Gym, música, Tomas Va a Morir, y buscar cosas nuevas que crear. Un hombre inquieto.",
+    bad: "💪 Gym, música, series y siempre buscando algo nuevo para crear. No para nunca."
+  },
+  {
+    q: "¿Qué música escucha Matias? (elige la MÁS completa)",
+    opts: [
+      "Solo reggaeton",
+      "Rock y nada más",
+      "Rap chileno, trap, reggaeton, jazz y rock latino",
+      "Lo que suene en la radio"
+    ],
+    ans: 2,
+    ok: "🎵 ¡Perfecto! Tiene un gusto musical que va del trap al jazz sin pedir permiso.",
+    bad: "🎵 Rap chileno, trap, reggaeton, jazz y rock latino. Un alma ecléctica con flow."
+  },
+  {
+    q: "¿Matias es más nocturno o mañanero?",
+    opts: ["Madruga y corre 5km","Nocturno total","Se duerme a las 9pm","Duerme de día como vampiro"],
+    ans: 1,
+    ok: "🌙 ¡Correcto! Matias vive de noche. La creatividad le llega después de las 11pm.",
+    bad: "🌙 Nocturno. Sus mejores ideas llegan cuando todos duermen."
+  },
+  {
+    q: "Matias tiene que elegir UN auto para siempre. ¿Cuál elige?",
+    opts: ["Ferrari 296","Lamborghini Huracán","BMW M2 CS","Nissan GTR R35"],
+    ans: 3,
+    ok: "🏎️ ¡SÍ! El GTR R35. Un ícono. Potencia pura sin pretensiones de lujo innecesario. Matias total.",
+    bad: "🏎️ El GTR R35. No el Ferrari ni la Lambo — el GTR. Porque Matias tiene criterio, no ego."
+  },
+  {
+    q: "Si Maqui (la gatita de 2 semanas) hace algo malo... ¿qué hace Matias?",
+    opts: [
+      "La reta fuerte",
+      "La ignora completamente",
+      "Le habla como bebé y le perdona todo",
+      "Le saca foto y la sube a redes"
+    ],
+    ans: 2,
+    ok: "🐱 ¡Obvio! A Maqui se le perdona TODO. Tiene 2 semanas, ¿qué vas a hacer?",
+    bad: "🐱 Le habla como bebé y le perdona todo. Maqui tiene inmunidad diplomática total."
+  },
+  {
+    q: "¿Qué tan enamorado está Matias de Valeria?",
+    opts: [
+      "Un poco, está bien",
+      "Bastante, supongo",
+      "Mucho, pero no lo dice",
+      "Tanto que hizo un quiz personalizado para ella"
+    ],
+    ans: 3,
+    ok: "💜 Exacto. Nadie hace un quiz a mano si no está muy, MUY enamorado.",
+    bad: "💜 La respuesta correcta siempre fue la última. Tanto que hizo todo esto para ti."
+  }
+];
+
+let current=0, score=0, answered=false;
+
+function showStart(){
+  document.getElementById('s-start').classList.add('on');
+  document.getElementById('s-quiz').classList.remove('on');
+  document.getElementById('s-end').classList.remove('on');
+}
+
+function startQuiz(){
+  current=0; score=0; answered=false;
+  document.getElementById('s-start').classList.remove('on');
+  document.getElementById('s-end').classList.remove('on');
+  document.getElementById('s-quiz').classList.add('on');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false;
+  const q=QUESTIONS[current];
+  document.getElementById('q-number').textContent=`Pregunta ${current+1} de ${QUESTIONS.length}`;
+  document.getElementById('progress-bar').style.width=`${(current/QUESTIONS.length)*100}%`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-feedback').style.display='none';
+  document.getElementById('btn-next').style.display='none';
+
+  const container=document.getElementById('q-options');
+  container.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.textContent=opt;
+    btn.onclick=()=>selectAnswer(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered=true;
+  const q=QUESTIONS[current];
+  const opts=document.querySelectorAll('.opt');
+  const fb=document.getElementById('q-feedback');
+
+  opts.forEach(o=>o.setAttribute('disabled','true'));
+
+  if(idx===q.ans){
+    score++;
+    opts[idx].classList.add('correct');
+    fb.className='feedback ok';
+    fb.textContent=q.ok;
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('reveal');
+    fb.className='feedback bad';
+    fb.textContent=q.bad;
+  }
+  fb.style.display='block';
+  document.getElementById('btn-next').style.display='inline-block';
+  document.getElementById('btn-next').textContent=current<QUESTIONS.length-1?'Siguiente →':'Ver resultado 🎯';
+}
+
+function nextQuestion(){
+  current++;
+  if(current>=QUESTIONS.length){ showResult(); return; }
+  renderQuestion();
+}
+
+function showResult(){
+  document.getElementById('s-quiz').classList.remove('on');
+  document.getElementById('s-end').classList.add('on');
+  document.getElementById('progress-bar').style.width='100%';
+
+  const pct=score/QUESTIONS.length;
+  let stars='',title='',result='',sub='',funfact='',badges='';
+
+  if(pct===1){
+    stars='⭐⭐⭐⭐⭐';
+    title='¡PERFECTA!';
+    result='Eres su persona favorita, y se nota.';
+    sub='10/10. Valeria conoce a Matias mejor que Matias se conoce a sí mismo. Eso solo pasa cuando alguien te pone atención de verdad. Matias ya lo sabía — por eso hizo este quiz.';
+    badges='<span class="badge green">Modo novia oficial ✓</span><span class="badge pink">Conoce hasta los defectos 💜</span>';
+    funfact='<span>Dato:</span> Matias demoró más en pensar las preguntas trampa que en decidir que te quería. Y eso ya dice mucho.';
+  } else if(pct>=0.8){
+    stars='⭐⭐⭐⭐';
+    title='¡Muy bien!';
+    result='Lo conoces bastante bien... casi tanto como él te conoce a ti.';
+    sub=`${score}/10 respuestas correctas. Hay 1 o 2 cosas de Matias que todavía puedes descubrir. Pero lo importante es que el GTR R35 no te falló — ¿o sí?`;
+    badges='<span class="badge purple">Fan oficial de Matias</span><span class="badge pink">Casi perfecta 💕</span>';
+    funfact='<span>Dato:</span> Matias quiere a Valeria mucho. Mucho, mucho. Probablemente más de lo que este quiz puede medir.';
+  } else if(pct>=0.6){
+    stars='⭐⭐⭐';
+    title='Mmm... pasable 🤔';
+    result='Quieres a Mati... pero no tanto como él a ti.';
+    sub=`${score}/10. Hay cosas de Matias que se te escapan. Tranquila, él te conoce de memoria — incluyendo esa cara que pones cuando algo te parece gracioso pero intentas disimular.`;
+    badges='<span class="badge purple">En desarrollo 📈</span><span class="badge red">¿Segura que lo conoces? 👀</span>';
+    funfact='<span>Consejo:</span> Pregúntale a Matias cuál es su auto favorito. Si dice algo distinto al GTR R35... algo anda mal.';
+  } else if(pct>=0.4){
+    stars='⭐⭐';
+    title='Uy... 😬';
+    result='Matias sabe más de ti que tú de él. Mucho más.';
+    sub=`${score}/10. Oye, Valeria. Matias sabe cómo te gusta el café, lo que te pone de mal humor y cuándo necesitas un abrazo sin que digas nada. Tú no sabías que le gusta el jazz. Quizás toca ponerse al día 😄`;
+    badges='<span class="badge red">Nivel: "¿Y tú quién eres?" 💀</span><span class="badge pink">Pero igual lo quieres 💜</span>';
+    funfact='<span>Tarea:</span> Pregúntale a Matias que te cuente 5 cosas de él que no sepas. Spoiler: le encanta el GTR R35. Eso era fácil.';
+  } else {
+    stars='⭐';
+    title='Valeria... 😭';
+    result='Él te quiere con todo. Tú ni sabías qué auto le gusta.';
+    sub=`${score}/10. No, en serio. Matias hizo este quiz pensando en ti, eligió cada pregunta con cariño... y tú no sabías que le gusta la pizza. Maqui sabe más de Matias que tú. MAQUI TIENE 2 SEMANAS. 🐱`;
+    badges='<span class="badge red">Nivel Maqui 🐱 (2 semanas)</span><span class="badge red">Reprobado con amor 💔</span>';
+    funfact='<span>Mensaje de Matias:</span> "No importa, igual te quiero. Pero a partir de hoy te voy a preguntar cosas al azar para que vayas aprendiendo." 😄❤️';
+  }
+
+  document.getElementById('end-stars').textContent=stars;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-score').textContent=`${score} / 10`;
+  document.getElementById('end-result').textContent=result;
+  document.getElementById('end-sub').innerHTML=sub;
+  document.getElementById('end-badges').innerHTML=badges;
+  document.getElementById('end-funfact').innerHTML=funfact;
+}
+</script>
+</body>
+</html>
